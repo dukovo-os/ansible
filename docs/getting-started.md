@@ -61,7 +61,7 @@ shop ansible_host=192.168.1.40
 [dukovo:vars]
 ansible_user=alice
 ansible_ssh_private_key_file=~/.ssh/dukovo
-ansible_python_interpreter=/applications/org.python.python/bin/python3
+ansible_python_interpreter=/applications/python@3.15/bin/python3
 ```
 
 Or as YAML:
@@ -76,7 +76,7 @@ all:
       vars:
         ansible_user: alice
         ansible_ssh_private_key_file: ~/.ssh/dukovo
-        ansible_python_interpreter: /applications/org.python.python/bin/python3
+        ansible_python_interpreter: /applications/python@3.15/bin/python3
 ```
 
 The first connection shows the machine's key and asks whether to trust it,
@@ -105,10 +105,17 @@ module of its own to do it: `ansible.builtin.raw` needs no Python.
       ansible.builtin.raw: bundle install --for-everyone --yes org.python.python
 ```
 
-The bundle lands in `/applications/org.python.python`, and its `python3` is
-also in `/applications/commands`, which every session's `PATH` holds. Name it
-in the inventory with `ansible_python_interpreter`, as above; the full path
-keeps Ansible from searching for it.
+The bundle installs its newest line, 3.15, in `/applications/python@3.15`:
+an app's folder is named by the last part of its ID, with its line. Its
+`python3` is also in `/applications/commands`, which every session's `PATH`
+holds. Name it in the inventory with `ansible_python_interpreter`, as above;
+the full path keeps Ansible from searching for it.
+
+A machine updated from a release that named apps' folders by their IDs keeps
+the folder `/applications/org.python.python@3.15` while it can still start
+that release: name that path for it. After its next update, the folder moves
+to `/applications/python@3.15` and a link stays at the old path, so the
+inventory keeps working.
 
 Name the interpreter by its path, as above, and not as `python3`. A command
 of a bundle that runs with the access of whoever runs it, as Python does, asks
